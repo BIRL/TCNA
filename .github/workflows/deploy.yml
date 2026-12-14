@@ -1,0 +1,46 @@
+name: Deploy TCNA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tcna-deploy
+  cancel-in-progress: false
+
+env:
+  DEPLOY_DIR: /opt/tcna-deploy
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, tcna-prod]
+    defaults:
+      run:
+        working-directory: Deployed_Server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject deployment files
+        run: |
+          cp $DEPLOY_DIR/backend.Dockerfile   backend/Dockerfile
+          cp $DEPLOY_DIR/frontend.Dockerfile  Dockerfile.frontend
+          cp $DEPLOY_DIR/nginx.conf           nginx.conf
+          cp $DEPLOY_DIR/docker-compose.yml   docker-compose.yml
+          cp $DEPLOY_DIR/dockerignore         .dockerignore
+          cp $DEPLOY_DIR/db_conn.py           backend/scripts/db_conn.py
+          cp $DEPLOY_DIR/.env                 .env
+
+      - name: Build & restart
+        run: docker compose up -d --build --remove-orphans
+
+      - name: Smoke test
+        run: |
+          sleep 15
+          curl -fsS http://localhost/api/sites > /dev/null && echo "API OK"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          rm -f .env
+          docker image prune -f
