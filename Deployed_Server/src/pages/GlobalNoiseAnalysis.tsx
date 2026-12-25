@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 'use client';
 
 import React, { useState, useCallback, useEffect } from "react";
@@ -117,7 +118,7 @@ const GlobalNoiseAnalysis: React.FC = () => {
         params.append("cancer_types", selectedCancerTypes.join(","));
       }
 
-      const res = await fetch(`/api/top-noisy-genes?${params}`);
+      const res = await fetch(`${API_BASE}/top-noisy-genes?${params}`);
       if (!res.ok) throw new Error(`API Error: ${await res.text()}`);
       const data = await res.json();
 
@@ -140,7 +141,7 @@ const GlobalNoiseAnalysis: React.FC = () => {
         const geneList = tumorRanked.slice(0, Math.min(500, tumorRanked.length)).map(g => g.gene_symbol);
 
         try {
-          const enrichRes = await fetch("/api/enriched-pathways", {
+          const enrichRes = await fetch(`${API_BASE}/enriched-pathways`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ genes: geneList }),
