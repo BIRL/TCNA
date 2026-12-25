@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 'use client';
 
 import { useState, useEffect, useCallback } from "react";
@@ -95,7 +96,7 @@ const PathwayAnalysis = () => {
       siteIds.forEach((id) => params.append("site_ids", id.toString()));
 
       try {
-        const res = await fetch(`/api/cancer_types?${params.toString()}`);
+        const res = await fetch(`${API_BASE}/cancer_types?${params.toString()}`);
         if (!res.ok) return;
 
         const data = await res.json();
@@ -139,7 +140,7 @@ const PathwayAnalysis = () => {
     setIsLoadingPathways(true);
     setError(null);
     try {
-      const response = await fetch("/api/enriched-pathways", {
+      const response = await fetch(`${API_BASE}/enriched-pathways`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ genes }),
@@ -182,7 +183,7 @@ const PathwayAnalysis = () => {
 
     setIsFetchingPathwayGenes(true);
     try {
-      const res = await fetch(`/api/get-genes?pathway=${option.id}`);
+      const res = await fetch(`${API_BASE}/get-genes?pathway=${option.id}`);
       if (!res.ok) throw new Error("Failed to fetch genes for selected pathway.");
 
       const data = await res.json();
