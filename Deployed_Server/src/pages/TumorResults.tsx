@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useMemo, useCallback, useReducer, useEffect, useState, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -102,7 +103,7 @@ const useTumorResultsData = (
         queryParams.append("cancer_site", cancerSite);
         cancerTypes.forEach((type) => queryParams.append("cancer_types", type));
 
-        const url = `/api/tumor_results?${queryParams.toString()}`;
+        const url = `${API_BASE}/tumor_results?${queryParams.toString()}`;
         const response = await fetch(url, { signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
