@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export default function MutationCosmicAnalysis() {
   useEffect(() => {
     const fetchGenes = async () => {
       try {
-        const res = await fetch("http://localhost:5001/api/cosmic-genes");
+        const res = await fetch(`${API_BASE}/cosmic-genes`);
         const data = await res.json();
         setGenes(data.genes || []);
       } catch (err) {
@@ -70,7 +71,7 @@ export default function MutationCosmicAnalysis() {
 
     try {
       const res = await fetch(
-        `http://localhost:5001/api/cosmic-mutation-cv?gene=${selectedGene.gene_symbol}`
+        `${API_BASE}/cosmic-mutation-cv?gene=${encodeURIComponent(selectedGene.gene_symbol)}`
       );
       if (!res.ok) {
         throw new Error(`Server error: ${res.statusText}`);
