@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
@@ -116,7 +117,7 @@ ENSG00000000419.13,DPM1,117.9028,97.2087`;
     setIsLoadingPathways(true);
     setPathwayError(null);
     try {
-      const response = await fetch("/api/enriched-pathways", {
+      const response = await fetch(`${API_BASE}/enriched-pathways`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ genes }),
@@ -158,7 +159,7 @@ ENSG00000000419.13,DPM1,117.9028,97.2087`;
 
     setIsFetchingPathwayGenes(true);
     try {
-      const res = await fetch(`/api/get-genes?pathway=${option.id}`);
+      const res = await fetch(`${API_BASE}/get-genes?pathway=${option.id}`);
       if (!res.ok) throw new Error("Failed to fetch genes for selected pathway.");
       const data = await res.json();
       const genes = data.genes || [];
@@ -223,7 +224,7 @@ ENSG00000000419.13,DPM1,117.9028,97.2087`;
     }
 
     try {
-      const response = await fetch('/api/csv-upload', { method: 'POST', body: formData });
+      const response = await fetch(`${API_BASE}/csv-upload`, { method: 'POST', body: formData });
       if (!response.ok) {
         const err = await response.json();
         throw new Error(err.error || 'Failed to process input');
