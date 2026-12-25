@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import React, { useMemo, useCallback, useReducer, useEffect, useRef, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -200,7 +201,7 @@ const useEnrichmentData = (
         pathway: filterState.selectedPathway?.Term || null,
       };
 
-      const res = await fetch(`/api/pathway-analysis`, {
+      const res = await fetch(`${API_BASE}/pathway-analysis`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -304,7 +305,7 @@ const useGeneNoise = (
       ...(cancerTypes && cancerTypes.length && { cancer_types: cancerTypes }),
     };
 
-    const res = await fetch("/api/gene-noise-pathway", {
+    const res = await fetch(`${API_BASE}/gene-noise-pathway`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
