@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 'use client';
 
 import { useState, useEffect, useMemo } from "react";
@@ -23,7 +24,6 @@ interface CancerType {
   site_id: number;
 }
 
-const API_BASE = "/api";
 
 const CancerTypeSelector = ({
   selectedCancerTypes,
