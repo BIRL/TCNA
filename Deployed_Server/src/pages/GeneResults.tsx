@@ -1,3 +1,4 @@
+import { API_BASE } from "@/lib/api";
 import { useNavigate } from "react-router-dom";
 import React, { useMemo, useCallback, useReducer, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -281,9 +282,9 @@ const processData = useCallback(
         if (params.cancerTypes.length) params.cancerTypes.forEach((t) => qp.append("cancer_type", t));
         params.genes.forEach((g) => qp.append("gene_ids", g));
 
-        console.log("FETCHING:", `/api/gene_noise?${qp}`);   // <-- DEBUG LOG
+        console.log("FETCHING:", `${API_BASE}/gene_noise?${qp}`);   // <-- DEBUG LOG
 
-        const resp = await fetch(`/api/gene_noise?${qp}`, {
+        const resp = await fetch(`${API_BASE}/gene_noise?${qp}`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
         });
@@ -363,7 +364,7 @@ const GeneResults: React.FC = () => {
   useEffect(() => {
     const fetchAllSites = async () => {
       try {
-        const response = await fetch("/api/sites");
+        const response = await fetch(`${API_BASE}/sites`);
         if (!response.ok) throw new Error("Failed to fetch sites");
         const data = await response.json();
         const sites = data.sites.map((s: { name: string }) => s.name).sort();
