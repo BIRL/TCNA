@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Dna, Upload, ArrowRight, Globe, FileText, Beaker } from "lucide-react";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import GeneSetToggle from "@/components/GeneSetToggle";
 
 const Index = () => {
   return (
@@ -47,13 +48,15 @@ const Index = () => {
             
             </Link>
           </div>
+
+          <GeneSetToggle />
         </div>
       </section>
 
         {/* Highlighted Action Cards */}
         <section className="py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-2 gap-10 max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 max-w-6xl mx-auto">
               {/* Upload Your Data Card */}
               <Card className="group border-2 border-blue-200 ">
                 <CardContent className="p-10 text-center">
@@ -89,6 +92,23 @@ const Index = () => {
                   <Link to="/global-noise">
                     <Button size="lg" className="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold group-hover:shadow-xl">
                       Top Noisy Genes <ArrowRight className="ml-3 h-5 w-5" />
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+
+              {/* Catalog of Noise Mutations Card */}
+              <Card className="group border-2 border-blue-900/30 ">
+                <CardContent className="p-10 text-center">
+                  <h3 className="text-3xl font-bold text-blue-900 mb-4">
+                    A Catalog of Noise Mutations in Cancer
+                  </h3>
+                  <p className="text-lg text-gray-700 mb-8 max-w-md mx-auto">
+                    Browse the expression noise of every gene, or of COSMIC somatic cancer genes, across cancer types.
+                  </p>
+                  <Link to="/noise-catalog">
+                    <Button size="lg" className="bg-blue-900 hover:bg-blue-950 text-white font-semibold group-hover:shadow-xl">
+                      Open the Catalog <ArrowRight className="ml-3 h-5 w-5" />
                     </Button>
                   </Link>
                 </CardContent>

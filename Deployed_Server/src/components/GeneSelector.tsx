@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { X, Search } from "lucide-react";
 import {SelectedGene} from  "@/components/types/genes";
+import { Link } from "react-router-dom";
+import { formatPosition, useGeneSet, type SomaticGeneInfo } from "@/lib/geneSet";
 
 interface GeneSelectorProps {
   selectedGenes: SelectedGene[];
@@ -29,12 +31,29 @@ const GeneSelector = ({ selectedGenes, onGenesChange, maxGenes }: GeneSelectorPr
   const [showDropdown, setShowDropdown] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { geneSet, genomeBuild } = useGeneSet();
+  const [somaticInfo, setSomaticInfo] = useState<Record<string, SomaticGeneInfo>>({});
 
-  // Fetch genes + Ensembl IDs
+  // COSMIC details (somatic badge + chromosome position) for somatic genes.
+  // If the list isn't loaded on this server, the selector simply shows no badges.
+  useEffect(() => {
+    fetch(`${API_BASE}/cosmic-somatic-genes`)
+      .then((res) => (res.ok ? res.json() : { genes: {} }))
+      .then((data) => setSomaticInfo(data.genes ?? {}))
+      .catch(() => setSomaticInfo({}));
+  }, []);
+
+  // Fetch genes + Ensembl IDs for the gene set chosen on the front page
   useEffect(() => {
     const fetchAllGenes = async () => {
+      setLoading(true);
+      setError(null);
       try {
-        const res = await fetch(`${API_BASE}/gene_IDs`);
+        const res = await fetch(`${API_BASE}/gene_IDs?gene_set=${geneSet}`);
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error(body?.detail ?? `Server error ${res.status}`);
+        }
         const data: GeneApiResponse = await res.json();
         const items: GeneItem[] = [];
         Object.entries(data.genes).forEach(([gene, ids]) => {
@@ -43,13 +62,22 @@ const GeneSelector = ({ selectedGenes, onGenesChange, maxGenes }: GeneSelectorPr
         setAllGeneItems(items.sort((a, b) => a.gene.localeCompare(b.gene)));
       } catch (err) {
         console.error(err);
-        setError("Failed to load gene list from server.");
+        setAllGeneItems([]);
+        setError(
+          geneSet === "all" || !(err instanceof Error)
+            ? "Failed to load gene list from server."
+            : err.message
+        );
       } finally {
         setLoading(false);
       }
     };
     fetchAllGenes();
-  }, []);
+  }, [geneSet]);
+
+  const availableSymbols = new Set(allGeneItems.map((item) => item.gene));
+  // Only suggest genes that are in the current gene set (all 8 are somatic).
+  const visibleSuggestions = loading ? [] : suggestedGenes.filter((gene) => availableSymbols.has(gene));
   const getGeneItemBySymbol = (symbol: string): GeneItem | undefined => {
     const match = allGeneItems.find((item) => item.gene === symbol);
     if (match) return match;
@@ -102,6 +130,14 @@ const GeneSelector = ({ selectedGenes, onGenesChange, maxGenes }: GeneSelectorPr
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {geneSet !== "all" && (
+          <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-900">
+            Showing <strong>{geneSet === "somatic" ? "COSMIC somatic" : "non-somatic"}</strong> genes only
+            {!loading && !error && ` (${availableSymbols.size.toLocaleString()} genes)`}.{" "}
+            <Link to="/" className="underline">Change on the home page</Link>
+          </p>
+        )}
+
         {/* Search */}
         <div className="relative">
           <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
@@ -128,8 +164,20 @@ const GeneSelector = ({ selectedGenes, onGenesChange, maxGenes }: GeneSelectorPr
                   onClick={() => handleSelect(item)}
                   className="w-full px-4 py-2 text-left hover:bg-blue-50 border-b border-gray-100 last:border-b-0"
                 >
-                  <div className="font-medium">{item.gene}</div>
-                  <div className="text-xs text-gray-500">{item.ensembl_id}</div>
+                  <div className="font-medium flex items-center gap-2">
+                    {item.gene}
+                    {somaticInfo[item.ensembl_id] && (
+                      <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">
+                        COSMIC somatic
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {item.ensembl_id}
+                    {somaticInfo[item.ensembl_id] &&
+                      formatPosition(somaticInfo[item.ensembl_id], genomeBuild) &&
+                      ` · ${formatPosition(somaticInfo[item.ensembl_id], genomeBuild)}`}
+                  </div>
                 </button>
               ))}
             </div>
@@ -138,9 +186,11 @@ const GeneSelector = ({ selectedGenes, onGenesChange, maxGenes }: GeneSelectorPr
 
         {/* Suggested Genes */}
         <div>
-          <h4 className="text-sm font-medium text-gray-700 mb-2">Suggested Genes:</h4>
+          {visibleSuggestions.length > 0 && (
+            <h4 className="text-sm font-medium text-gray-700 mb-2">Suggested Genes:</h4>
+          )}
           <div className="flex flex-wrap gap-2">
-            {suggestedGenes.map((gene) => (
+            {visibleSuggestions.map((gene) => (
               <Button
                 key={gene}
                 variant={selectedGenes.some((g) => g.gene_symbol === gene) ? "default" : "outline"}

@@ -18,6 +18,8 @@ import NotFound from "./pages/NotFound";
 import UploadAnalysis from "./pages/useUpload";
 import UploadResults from "./pages/UploadResults";
 import GlobalNoiseAnalysis from "./pages/GlobalNoiseAnalysis";
+import NoiseCatalog from "./pages/NoiseCatalog";
+import { GeneSetProvider } from "@/lib/geneSet";
 
 
 const queryClient = new QueryClient();
@@ -25,6 +27,7 @@ const queryClient = new QueryClient();
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <GeneSetProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -41,10 +44,12 @@ function App() {
             <Route path="/upload-analysis" element={<UploadAnalysis />} />
             <Route path="/global-noise" element={<GlobalNoiseAnalysis />} />
             <Route path="/upload-results" element={<UploadResults />} />
+            <Route path="/noise-catalog" element={<NoiseCatalog />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </GeneSetProvider>
     </QueryClientProvider>
   );
 }

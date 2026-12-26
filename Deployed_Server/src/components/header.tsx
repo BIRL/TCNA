@@ -17,6 +17,7 @@ const Header = () => {
     { to: "/tumour-analysis", label: "Tumor", match: ["/tumour-analysis", "/tumor-analysis-results"] },
     { to: "/upload-analysis", label: "Custom Data", match: ["/upload-analysis", "/upload-results"] },
     { to: "/global-noise", label: "Top Noisy Genes", match: ["/global-noise", "/global-noise"] },
+    { to: "/noise-catalog", label: "Noise Catalog", match: ["/noise-catalog"] },
   ];
 
   return (
@@ -39,7 +40,7 @@ const Header = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-10 items-center">
+          <nav className="hidden lg:flex space-x-10 items-center">
             {navLinks.map(({ to, label, match }) => (
               <Link
                 key={to}
@@ -55,7 +56,7 @@ const Header = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-white hover:text-blue-100 transition-colors"
+            className="lg:hidden text-white hover:text-blue-100 transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
@@ -64,7 +65,7 @@ const Header = () => {
 
         {/* Mobile Dropdown Menu */}
         {menuOpen && (
-          <div className="md:hidden mt-4 bg-blue-900/90 rounded-lg shadow-lg border border-blue-800">
+          <div className="lg:hidden mt-4 bg-blue-900/90 rounded-lg shadow-lg border border-blue-800">
             <nav className="flex flex-col space-y-3 p-4">
               {navLinks.map(({ to, label, match }) => (
                 <Link
